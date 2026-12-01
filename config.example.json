@@ -1,0 +1,228 @@
+{
+  "_comment": "Copy this file to config.json and fill in real values. This bot is LOCAL-ONLY: secrets live here on disk and the project is never uploaded anywhere. See README.md for what every key means.",
+  "discord": {
+    "_comment": "Bot token + application (client) id from the Discord Developer Portal, and the single guild (server) id this bot serves.",
+    "token": "YOUR_BOT_TOKEN",
+    "clientId": "YOUR_APP_ID",
+    "guildId": "THE_ONE_SERVER_ID",
+    "_prefix_comment": "The text-command prefix, e.g. '!' makes commands like !profile, !marry, !leaderboard.",
+    "prefix": "!",
+    "_adminIds_comment": "Discord user IDs allowed to run admin commands (!forget, !swap_persona, !set_affection, !block, !unblock, !voice, /type) AND the admin force on !marry/!divorce @user.",
+    "adminIds": []
+  },
+  "gemini": {
+    "_comment": "Gemini API key from Google AI Studio. 'chat' is a multimodal text+vision model; 'image' is an image-generation model.",
+    "apiKey": "YOUR_GEMINI_API_KEY",
+    "_models_comment": "chat = the multimodal text+vision model used for all conversation + tool calls. Use 'gemini-flash-latest' if a pinned version starts blocking your persona (Google tightens content filters per snapshot). image = the image-generation/edit model.",
+    "models": {
+      "chat": "gemini-2.5-flash",
+      "image": "gemini-2.5-flash-image"
+    },
+    "_generation_comment": "temperature = creativity/randomness (0=deterministic, ~1=lively). maxOutputTokens = hard cap on reply length. thinkingBudget = reasoning tokens; null leaves it to the model, 0 disables 'thinking' (faster, and avoids occasional empty replies on short generations). These are the chat defaults; voice/reactions override them per-call.",
+    "generation": {
+      "temperature": 0.9,
+      "maxOutputTokens": 1024,
+      "thinkingBudget": null
+    },
+    "_safetySettings_comment": "Thresholds for Gemini's CONFIGURABLE safety filter. Per-category threshold: BLOCK_NONE | BLOCK_ONLY_HIGH | BLOCK_MEDIUM_AND_ABOVE | BLOCK_LOW_AND_ABOVE | OFF. Default (omit the key) is BLOCK_NONE for all. NOTE: this cannot disable Gemini's separate, non-configurable PROHIBITED_CONTENT filter (Google core policy) — only the prompt/persona content affects that.",
+    "safetySettings": {
+      "HARM_CATEGORY_HARASSMENT": "BLOCK_NONE",
+      "HARM_CATEGORY_HATE_SPEECH": "BLOCK_NONE",
+      "HARM_CATEGORY_SEXUALLY_EXPLICIT": "BLOCK_NONE",
+      "HARM_CATEGORY_DANGEROUS_CONTENT": "BLOCK_NONE",
+      "HARM_CATEGORY_CIVIC_INTEGRITY": "BLOCK_NONE"
+    },
+    "_retries_comment": "How many times to retry a Gemini call on a transient network/server error (ECONNRESET, timeouts, 5xx). Helps image edits, whose larger payloads are more prone to connection resets.",
+    "retries": 2
+  },
+  "_deepseek_comment": "OPTIONAL 'DeepSeek mode'. When enabled, every TEXT-only generation (chat, tool-calling, fight/profile/reaction flavor text) routes to DeepSeek instead of Gemini; anything non-text (vision/shared images, voice audio, image generation + editing) ALWAYS stays on Gemini. Routing is automatic per call: if the turn carries any image/audio, Gemini handles it; otherwise DeepSeek does. DeepSeek's API is OpenAI-compatible. NOTE: DeepSeek runs its own (non-configurable) content moderation, so the Gemini safetySettings above do not apply to text generated here — a strongly NSFW persona may get refusals it would not on Gemini.",
+  "deepseek": {
+    "_enabled_comment": "Master switch for DeepSeek mode. false (or omit the whole block) = Gemini handles everything, exactly as before.",
+    "enabled": false,
+    "_apiKey_comment": "DeepSeek API key from platform.deepseek.com. Required when enabled is true.",
+    "apiKey": "YOUR_DEEPSEEK_API_KEY",
+    "_baseUrl_comment": "DeepSeek API base URL. Default is fine; override only for a proxy/gateway (the '/chat/completions' path is appended automatically).",
+    "baseUrl": "https://api.deepseek.com",
+    "_models_comment": "chat = the DeepSeek text model. The current models are 'deepseek-v4-flash' (cheaper/faster) and 'deepseek-v4-pro' (stronger). Both support tool calls. The legacy 'deepseek-chat'/'deepseek-reasoner' names are deprecated (retire 2026-07-24).",
+    "models": { "chat": "deepseek-v4-flash" },
+    "_thinking_comment": "false = non-thinking mode (fastest, cheapest, recommended for a chat bot). true = thinking/reasoning mode (slower, pricier). Optional reasoningEffort ('low'|'medium'|'high'|'max') applies only when thinking is true.",
+    "thinking": false,
+    "_generation_comment": "OPTIONAL per-provider overrides for temperature/maxOutputTokens. Omit to inherit the gemini.generation values above.",
+    "_retries_comment": "How many times to retry a DeepSeek call on a transient network/server error (defaults to gemini.retries).",
+    "retries": 2
+  },
+  "_behavior_comment": "When and how the bot speaks. respondTo decides which messages trigger a reply: mentions (@bot), replies (replying to the bot), dms (direct messages), keywords (array of trigger words, case-insensitive substring match), randomReplyChance (0..1 chance to butt into any message), ignoreBots (skip other bots), allowedChannels (array of channel ids the bot may speak in; empty = all). emojis.useServerEmojis/useStickers let it use this server's custom emojis/stickers, maxPerMessage caps them. customEmbeds gives it a send_embed tool to post rich formatted embed cards (title/description/color/fields/images/footer) — admins can target other channels. reactions toggles the react_to_message tool. typingIndicator shows 'typing…' while thinking. splitLongMessages splits replies over Discord's 2000-char limit.",
+  "behavior": {
+    "respondTo": {
+      "mentions": true,
+      "replies": true,
+      "dms": false,
+      "keywords": [],
+      "randomReplyChance": 0.0,
+      "ignoreBots": true,
+      "allowedChannels": []
+    },
+    "emojis": { "useServerEmojis": true, "useStickers": true, "maxPerMessage": 3 },
+    "customEmbeds": true,
+    "reactions": true,
+    "typingIndicator": true,
+    "splitLongMessages": true
+  },
+  "_memory_comment": "rollingWindow = how many recent exchanges the bot REPLIED TO it remembers, globally across all users/channels (not per-user, not per-channel). historyToolMaxFetch = cap for the on-demand get_chat_history tool that pulls messages the bot did NOT reply to.",
+  "memory": {
+    "rollingWindow": 100,
+    "historyToolMaxFetch": 100
+  },
+  "_affection_comment": "Per-user affection (a relationship score the bot tracks and acts on). enabled toggles the whole system. min/max bound the score; default is where new users start (before a first impression). showFeedback appends a small footer after replies whose affection changed, formatted by feedbackFormat ({sign}=+/-, {delta}=amount). maxDeltaPerMessage caps how much a single message can move it. firstImpression: for a NEW user's first messageWindow messages the bot sizes them up and sets a starting value within [minBaseline, maxBaseline] via the set_first_impression tool.",
+  "affection": {
+    "enabled": true,
+    "min": 0,
+    "max": 100,
+    "default": 50,
+    "showFeedback": true,
+    "feedbackFormat": "-# [AFFECTION: {sign}{delta}]",
+    "firstImpression": {
+      "enabled": true,
+      "messageWindow": 3,
+      "minBaseline": 10,
+      "maxBaseline": 90
+    },
+    "_tiers_comment": "Tiers map an affection value to a name (shown in !profile + told to the model) and to bias multipliers. There is ONE persona file (files.basePersona) covering all tiers; tiers no longer point to per-tier files. gainMultiplier/lossMultiplier bias affection deltas by the user's CURRENT tier: gains scaled by gainMultiplier, losses by lossMultiplier, then rounded and clamped. Higher tiers are more forgiving (big gains, small losses); lower tiers harsher.",
+    "tiers": [
+      { "name": "hostile", "min": 0,  "max": 20,  "gainMultiplier": 0.7,  "lossMultiplier": 1.3 },
+      { "name": "cold",    "min": 21, "max": 40,  "gainMultiplier": 0.85, "lossMultiplier": 1.15 },
+      { "name": "neutral", "min": 41, "max": 60,  "gainMultiplier": 1.0,  "lossMultiplier": 1.0 },
+      { "name": "warm",    "min": 61, "max": 80,  "gainMultiplier": 1.15, "lossMultiplier": 0.85 },
+      { "name": "adoring", "min": 81, "max": 100, "gainMultiplier": 1.3,  "lossMultiplier": 0.7 }
+    ],
+    "maxDeltaPerMessage": 5
+  },
+  "_media_comment": "The bot's saved gif/meme memory (save_media / post_saved_media tools). saveDir = where downloaded media is stored; maxSavedItems = cap before the least-used/oldest is evicted.",
+  "media": {
+    "saveDir": "data/media",
+    "maxSavedItems": 500,
+    "_allowDownload_comment": "When true (default), saved gifs/memes are downloaded to saveDir on your machine and re-posted as local file attachments. This keeps them working even if the original message is deleted (no more broken embeds). Set false to store only the source url (smaller footprint, but embeds break if the original goes away). Tenor/Giphy page links that aren't direct media always fall back to url.",
+    "allowDownload": true
+  },
+  "_vision_comment": "Lets the bot actually SEE images. enabled toggles it all. viewProfilePictures attaches a user's avatar while forming a first impression (otherwise the bot pulls pfps on demand via fetch_pfp). maxImagesPerMessage caps images sent to the model per turn; maxImageBytes is the per-image size limit (larger ones are downscaled via Discord's proxy or skipped). understandStickers/understandCustomEmojis let it see stickers and custom emojis as images.",
+  "vision": {
+    "enabled": true,
+    "viewProfilePictures": true,
+    "maxImagesPerMessage": 4,
+    "maxImageBytes": 4000000,
+    "understandStickers": true,
+    "understandCustomEmojis": true,
+    "_recentMedia_comment": "Carries recently-shared images forward so follow-up questions ('why does he look like that?') still see them. Only re-attached when the new message has no media of its own. maxItems caps how many recent images are kept per channel; ttlSeconds is how long they stay relevant.",
+    "recentMedia": { "enabled": true, "maxItems": 3, "ttlSeconds": 600 }
+  },
+  "_imageGeneration_comment": "AI image creation + editing via the generate_image tool (uses gemini.models.image). enabled toggles it; maxPerMinute is a simple process-wide rate limit.",
+  "imageGeneration": { "enabled": true, "maxPerMinute": 5 },
+  "_documents_comment": "File reading. Lets the bot READ file attachments people share: pdf (via Gemini's native document understanding), text/markdown/code/csv/json/logs (inlined as text), and audio files (Gemini listens/transcribes). Files on the CURRENT message (and the replied-to message) are auto-readable; files from earlier messages are read on demand via the read_attachment tool (get_chat_history lists attachments so she can find them herself). In DeepSeek mode, Gemini extracts pdf/audio to text first (same pattern as vision) so DeepSeek still writes every reply. maxPerMessage caps files read per message/tool call; maxBytes is the per-file size cap; maxTextChars truncates long text files; extractMaxTokens is Gemini's extraction budget; historySearchLimit is how many recent messages read_attachment searches when hunting by filename.",
+  "documents": {
+    "enabled": true,
+    "maxPerMessage": 4,
+    "maxBytes": 10485760,
+    "maxTextChars": 20000,
+    "extractMaxTokens": 3000,
+    "historySearchLimit": 50
+  },
+  "_webSearch_comment": "Gives the bot a 'web_search' tool to look things up online (news, facts, prices, current events). It works for both Gemini AND DeepSeek turns because the search itself runs through Gemini's Google Search grounding using your Gemini key (DeepSeek's API has no native browsing). Returns a grounded answer + source links. enabled toggles the tool; maxResults caps how many source links are returned; cooldownSeconds is the per-user gap between searches and maxPerMinute is a global cap (both bound token cost); model optionally overrides which Gemini model does the grounded search (defaults to gemini.models.chat — must be a Search-grounding-capable model).",
+  "webSearch": { "enabled": true, "maxResults": 5, "cooldownSeconds": 8, "maxPerMinute": 15 },
+  "_voice_comment": "Voice chat. mode='live' uses the Gemini Live API (audio-in/out over one realtime WebSocket — lowest latency; liveModel sets the model). mode='pipeline' uses the slower STT->LLM->TTS fallback (sttModel + tts + fillers + thinkingBudget). Both: join via join_vc tool / !join command, listen to multiple users, reply in persona, voice-only with activity logged to logFile. silenceMs ends an utterance. TURN-TAKING (live mode): vadMode='manual' (default) disables Gemini's server-side voice detection and declares user turns from Discord's ground truth — this stops the bot being cut off by every stray sound in a busy call. bargeInMinMs = how long someone must keep talking OVER her before she stops and listens (short blips are ignored); bargeIn=false means she always finishes speaking; turnSilenceMs = how much room silence ends a user turn (she then replies). vadMode='auto' restores the old server-VAD behavior, where silenceTailMs is how long silence is streamed after speech so the server finalizes a turn. Requires Gemini key access to the relevant model.",
+  "voice": {
+    "enabled": true,
+    "mode": "live",
+    "liveModel": "gemini-3.1-flash-live-preview",
+    "announceSpeakers": true,
+    "vadMode": "manual",
+    "bargeIn": true,
+    "bargeInMinMs": 600,
+    "turnSilenceMs": 1200,
+    "silenceTailMs": 1500,
+    "sttModel": "gemini-2.5-flash",
+    "tts": { "model": "gemini-2.5-flash-preview-tts", "voice": "Kore", "sampleRate": 24000 },
+    "silenceMs": 700,
+    "maxUtteranceSec": 30,
+    "replyMaxChars": 300,
+    "replyMaxTokens": 150,
+    "thinkingBudget": 0,
+    "fillers": ["hmm.", "um,", "let me think.", "uh,", "mm, okay.", "hold on."],
+    "historyTurns": 8,
+    "greeting": "hey, i'm here.",
+    "logFile": "data/voice.log",
+    "_music_comment": "!play <link> streams audio from YouTube (and other yt-dlp sites) into voice. Requires the yt-dlp binary (bundled at bin/yt-dlp.exe) and ffmpeg on PATH. ffmpegPath empty = auto-detect on PATH.",
+    "music": { "enabled": true, "ytdlpPath": "bin/yt-dlp.exe", "ffmpegPath": "" }
+  },
+  "_artifacts_comment": "Durable per-user notes the bot saves on its own via the remember_about_user tool. They're injected into context each turn so the bot uses them, and shown to users via the 'What I remember' button on !profile (ephemeral). maxPerUser evicts the oldest when full; profileButton toggles the button.",
+  "artifacts": { "enabled": true, "maxPerUser": 50, "profileButton": true },
+  "_moderation_comment": "OPTIONAL agentic moderation module. When enabled, BOT ADMINS can tell the bot in plain language to manage the server and it executes via tools — ban/kick/timeout, create/edit/delete channels & roles, edit role/channel permissions, assign roles (incl. server-wide), post messages, DM people — and it can chain many steps in one request. Powerful: only authorized users ever see these tools. allowDiscordAdmins=true ALSO lets anyone with Discord's Administrator permission use them (default: only discord.adminIds). protectGuildAdmins=true (default) shields the owner, bot admins, the bot itself, and Administrator-permission holders from being targeted by destructive actions. thinking=true (default) runs these agentic turns in DeepSeek's reasoning mode for better multi-step planning (only applies when DeepSeek mode is on; harmless otherwise). maxIterations caps how many tool rounds one agentic task may take. bulkThreshold = how many targets makes an action 'bulk' (server-wide role changes, big purges, and beyond-threshold mass bans/kicks). Destructive (delete channel/role) and bulk actions are QUEUED and require the admin to click Confirm (within confirmTimeoutSeconds) before they run; routine single actions run immediately. Every action is written to logFile. REQUIRES the bot to actually hold the matching Discord permissions (Ban/Kick/Manage Channels/Manage Roles/Moderate Members/Manage Messages) and a role positioned ABOVE the members/roles it manages.",
+  "moderation": {
+    "enabled": false,
+    "allowDiscordAdmins": false,
+    "protectGuildAdmins": true,
+    "thinking": true,
+    "maxIterations": 25,
+    "bulkThreshold": 5,
+    "confirmTimeoutSeconds": 60,
+    "logFile": "data/moderation.log"
+  },
+  "_scheduler_comment": "Background message scheduler behind the admin-only schedule_message tool: the bot can queue a text/embed/media message to a channel or DM and have it fire later (e.g. a 3am roast). Stored in SQLite so queued messages survive restarts. enabled toggles the feature + its tools; pollIntervalSeconds is how often it checks for due messages (so actual send time can be up to that many seconds late). Scheduling is admin-gated like the rest of moderation.",
+  "scheduler": { "enabled": true, "pollIntervalSeconds": 30 },
+  "_skills_comment": "Self-authored plugins: on a bot admin's request the bot WRITES ITS OWN JavaScript skill (create_skill tool) into dir, where it runs live and reloads on every restart — event handlers (member join/leave, messages, reactions, voice) and/or a !<name> command. Skill code runs in-process with full bot privileges, so creating/reading/removing skills is always hard-gated to discord.adminIds. enabled toggles the whole system.",
+  "skills": { "enabled": true, "dir": "skills" },
+  "_moods_comment": "The bot's one global mood (colors her personality + shown as her Discord 'Playing' status). She switches it herself via the switch_mood tool when her feelings genuinely shift; !divorce force-locks a mood for a while. Mood definitions (name/emoji/prompt/description) live in file (moods.json).",
+  "moods": { "enabled": true, "file": "moods.json" },
+  "_marriage_comment": "!marry / !divorce. Marrying the bot requires BOTH maxed affection AND at least minInteractions messages with her; marriage freezes affection at max. !divorce resets affection to 0 and force-locks the global mood (moodOnDivorce) for forcedMoodDurationMinutes. Admins can force either with !marry/!divorce @user.",
+  "marriage": {
+    "enabled": true,
+    "minInteractions": 100,
+    "divorce": { "moodOnDivorce": "angry", "forcedMoodDurationMinutes": 60 }
+  },
+  "_leaderboard_comment": "!leaderboard ranks users by interaction count. topN = how many top users get medals on the embed. standingTopN = how many top users get a SERVER STANDING line injected into the bot's context. Ranks refresh on !leaderboard and every refreshIntervalMinutes.",
+  "leaderboard": { "topN": 3, "standingTopN": 10, "refreshIntervalMinutes": 10 },
+  "_rule34_comment": "!r34 <tags> — search rule34.xxx (aliases: !rule34). Tags are space-separated; '-tag' excludes; a bare number sets how many results (e.g. '!r34 3 cat_girl'). OFF by default. GATES: requireNsfwChannel keeps it to age-restricted channels (threads inherit their parent's flag), allowInDms permits DMs, allowedChannels ([] = anywhere allowed) pins it to specific channels, adminOnly restricts who can run it. API: baseUrl, plus optional apiKey + userId (rule34.xxx account credentials — set BOTH or neither), userAgent, timeoutMs. SEARCH: searchLimit posts are pulled per query then filtered down; sort is 'random' | 'score' | 'id' | '' (newest); random shuffles the filtered pool; resultsPerSearch is the default count and maxResultsPerSearch the ceiling a user can ask for. FILTERS: ratings whitelist ('explicit'/'questionable'/'safe'), minScore drops low-rated posts, allowVideo includes mp4/webm results (sent as links, since video can't render in an embed), extraTags are appended to EVERY query (e.g. ['-ai_generated']). BLACKLIST: blacklistTags is applied twice — as negative tags in the query (the first maxQueryBlacklist non-wildcard entries) and again against each returned post's own tag list, which is authoritative and always runs. Entries ending in '*' are prefix wildcards (post-filter only). Asking for a blacklisted tag is refused outright. NOTE: this is a JSON array, so defining a rule34 block REPLACES the shipped default blacklist wholesale — copy over any defaults you want to keep. OUTPUT: embed toggles rich embeds (off = plain links), embedColor (decimal), showTags/maxTagsShown control the tag field, spoiler wraps links in ||spoilers||, deleteCommandMessage removes the invoking message. RATE LIMITS: cooldownSeconds per user, maxPerMinute globally.",
+  "rule34": {
+    "enabled": false,
+    "baseUrl": "https://api.rule34.xxx/index.php",
+    "apiKey": "",
+    "userId": "",
+    "requireNsfwChannel": true,
+    "allowInDms": false,
+    "allowedChannels": [],
+    "adminOnly": false,
+    "resultsPerSearch": 1,
+    "maxResultsPerSearch": 5,
+    "searchLimit": 100,
+    "sort": "random",
+    "random": true,
+    "minScore": 0,
+    "ratings": ["explicit", "questionable", "safe"],
+    "allowVideo": true,
+    "allowEmptyTags": false,
+    "extraTags": [],
+    "maxQueryBlacklist": 8,
+    "blacklistTags": [
+      "loli", "lolicon", "shota", "shotacon", "toddlercon", "cub",
+      "child", "infant", "toddler", "baby", "young_*", "underage",
+      "gore", "guro", "necrophilia", "scat", "bestiality"
+    ],
+    "embed": true,
+    "embedColor": 11141120,
+    "showTags": true,
+    "maxTagsShown": 12,
+    "spoiler": false,
+    "deleteCommandMessage": false,
+    "cooldownSeconds": 5,
+    "maxPerMinute": 20,
+    "timeoutMs": 10000
+  },
+  "_files_comment": "basePersona points at the single persona/character file. The bot's display name (its guild nickname) follows this file's name: personalities/808.txt -> '808'. Rename the file to rename the bot when swapping personas.",
+  "files": {
+    "systemInstructions": "SYSTEM_INSTRUCTIONS.txt",
+    "basePersona": "personalities/808.txt"
+  },
+  "_logging_comment": "Log verbosity: 'error' | 'warn' | 'info' | 'debug' | 'trace'. 'debug' shows the conversation flow (message in, each tool call + the model's thinking, reply out). 'trace' adds the full assembled system prompt and conversation history sent to the model each turn (media base64 is redacted) — use it to watch absolutely everything live in the terminal via ./start.sh.",
+  "logging": { "level": "info" },
+  "_database_comment": "SQLite file path (created on first boot). Holds users, affection, memory, marriages, saved media, etc. Back this up to preserve everything.",
+  "database": { "path": "data/bot.db" }
+}
